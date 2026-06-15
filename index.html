@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Revisión de Objetivos – Intellbits</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <style>
+    /* ── Brand tokens ─────────────────────────────── */
+    :root {
+      --royal-blue:   #4140fe;
+      --turquoise:    #00EDD9;
+      --tech-dark:    #051523;
+      --dark:         #333333;
+      --gray:         #999999;
+      --light-gray:   #f4f5f7;
+      --border:       #e2e5eb;
+      --white:        #ffffff;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--light-gray);
+      color: var(--dark);
+      min-height: 100vh;
+    }
+
+    /* ── Header ───────────────────────────────────── */
+    header {
+      background: var(--white);
+      border-bottom: 3px solid var(--royal-blue);
+      padding: 1.5rem 3rem;
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      box-shadow: 0 2px 12px rgba(65,64,254,.08);
+    }
+
+    .logo-mark {
+      width: 44px; height: 44px;
+      background: linear-gradient(135deg, var(--royal-blue), #6665ff);
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.3rem; font-weight: 800; color: var(--white);
+      flex-shrink: 0;
+      letter-spacing: -.5px;
+    }
+
+    header .wordmark { font-size: 1.25rem; font-weight: 800; color: var(--tech-dark); }
+    header .sub      { font-size: 0.78rem; color: var(--gray); margin-top: 1px; }
+
+    .pdf-btn {
+      margin-left: auto;
+      display: flex; align-items: center; gap: .45rem;
+      background: var(--royal-blue);
+      color: var(--white);
+      border: none; border-radius: 8px;
+      padding: .5rem 1.1rem;
+      font-size: .78rem; font-weight: 700;
+      cursor: pointer;
+      transition: background .2s, transform .1s;
+      white-space: nowrap;
+    }
+    .pdf-btn:hover  { background: #2f2edc; }
+    .pdf-btn:active { transform: scale(.97); }
+    .pdf-btn svg    { flex-shrink: 0; }
+
+    @media print { .pdf-btn { display: none; } }
+
+    .header-badge {
+      margin-left: auto;
+      background: var(--light-gray);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: .35rem .9rem;
+      font-size: .72rem;
+      font-weight: 600;
+      color: var(--gray);
+      letter-spacing: .03em;
+    }
+
+    /* ── Layout ───────────────────────────────────── */
+    main { max-width: 1080px; margin: 0 auto; padding: 2.5rem 1.5rem 5rem; }
+
+    section { margin-bottom: 3rem; }
+
+    .section-eyebrow {
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+      margin-bottom: .75rem;
+    }
+
+    .section-eyebrow .num {
+      background: var(--royal-blue);
+      color: var(--white);
+      font-size: .65rem;
+      font-weight: 700;
+      letter-spacing: .08em;
+      padding: 2px 8px;
+      border-radius: 4px;
+    }
+
+    .section-eyebrow .label {
+      font-size: .72rem;
+      font-weight: 700;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--gray);
+    }
+
+    h2 {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--tech-dark);
+      margin-bottom: 1.25rem;
+    }
+
+    /* ── Status pills ─────────────────────────────── */
+    .pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: .22rem .65rem;
+      border-radius: 20px;
+      font-size: .68rem;
+      font-weight: 700;
+      letter-spacing: .03em;
+      margin-top: .65rem;
+    }
+    .pill-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+
+    .pill.done    { background: #e6faf7; color: #00876d; }
+    .pill.done    .pill-dot { background: #00c49a; }
+    .pill.partial { background: #fff8e6; color: #9c6b00; }
+    .pill.partial .pill-dot { background: #f5a623; }
+    .pill.started { background: #eef0ff; color: #3533cc; }
+    .pill.started .pill-dot { background: var(--royal-blue); }
+    .pill.vague   { background: #f0fffe; color: #008a80; }
+    .pill.vague   .pill-dot { background: var(--turquoise); }
+
+    /* ── Objective cards ──────────────────────────── */
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 1rem; }
+
+    .card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.2rem 1.3rem;
+      position: relative;
+      overflow: hidden;
+      transition: box-shadow .2s;
+    }
+
+    .card:hover { box-shadow: 0 4px 20px rgba(65,64,254,.1); }
+
+    .card::before {
+      content: '';
+      position: absolute; left: 0; top: 0; bottom: 0; width: 4px;
+    }
+
+    .card.done::before    { background: #00c49a; }
+    .card.partial::before { background: #f5a623; }
+    .card.started::before { background: var(--royal-blue); }
+    .card.vague::before   { background: var(--turquoise); }
+
+    .card-num {
+      font-size: .65rem; font-weight: 700; letter-spacing: .1em;
+      color: var(--gray); margin-bottom: .4rem;
+      text-transform: uppercase;
+    }
+
+    .card-title { font-size: .9rem; font-weight: 700; color: var(--tech-dark); line-height: 1.45; }
+    .card-note  { margin-top: .55rem; font-size: .78rem; color: var(--gray); line-height: 1.5; }
+
+    /* ── New items ────────────────────────────────── */
+    .new-list { display: flex; flex-direction: column; gap: .75rem; }
+
+    .new-item {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem 1.25rem;
+      display: flex; gap: 1rem; align-items: flex-start;
+    }
+
+    .new-icon {
+      width: 38px; height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--royal-blue), #6665ff);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem; flex-shrink: 0;
+    }
+
+    .new-item h4 { font-size: .88rem; font-weight: 700; color: var(--tech-dark); }
+    .new-item p  { font-size: .78rem; color: var(--gray); margin-top: 3px; line-height: 1.5; }
+
+    /* ── Divider ──────────────────────────────────── */
+    .divider { border: none; border-top: 1px solid var(--border); margin: 0 0 2.5rem; }
+
+    /* ── Q2 banner ────────────────────────────────── */
+    .q2-banner {
+      background: linear-gradient(135deg, var(--tech-dark) 0%, #0d2940 100%);
+      border-radius: 16px;
+      padding: 1.5rem 2rem;
+      margin-bottom: 2rem;
+      display: flex; align-items: center; gap: 1.25rem;
+    }
+
+    .q2-banner .banner-icon { font-size: 2rem; flex-shrink: 0; }
+
+    .q2-banner h2 { color: var(--white); margin-bottom: .2rem; }
+    .q2-banner p  { color: rgba(255,255,255,.5); font-size: .82rem; }
+
+    .turq-accent {
+      display: inline-block;
+      color: var(--turquoise);
+    }
+
+    /* ── Pending grid ─────────────────────────────── */
+    .pending-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 1rem;
+    }
+
+    .p-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.2rem 1.3rem;
+      transition: box-shadow .2s;
+    }
+
+    .p-card:hover { box-shadow: 0 4px 20px rgba(65,64,254,.08); }
+
+    .p-card-header {
+      display: flex; align-items: center; gap: .65rem;
+      margin-bottom: .9rem;
+      padding-bottom: .75rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .p-icon {
+      width: 32px; height: 32px;
+      border-radius: 8px;
+      background: var(--light-gray);
+      display: flex; align-items: center; justify-content: center;
+      font-size: .9rem; flex-shrink: 0;
+    }
+
+    .p-card-header h3 { font-size: .88rem; font-weight: 700; color: var(--tech-dark); }
+
+    .p-card ul { list-style: none; }
+
+    .p-card ul li {
+      font-size: .78rem;
+      color: #555;
+      padding: .38rem 0;
+      border-bottom: 1px solid var(--light-gray);
+      display: flex; align-items: flex-start; gap: .5rem;
+      line-height: 1.5;
+    }
+
+    .p-card ul li:last-child { border-bottom: none; }
+
+    .p-card ul li::before {
+      content: '▸';
+      color: var(--royal-blue);
+      font-size: .6rem;
+      margin-top: 4px;
+      flex-shrink: 0;
+    }
+
+    /* ── Metrics table ────────────────────────────── */
+    .full-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.2rem 1.3rem;
+      grid-column: 1 / -1;
+    }
+
+    .metrics-table { width: 100%; border-collapse: collapse; font-size: .8rem; }
+
+    .metrics-table th {
+      text-align: left;
+      color: var(--gray);
+      font-size: .68rem;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      padding: .5rem .8rem;
+      border-bottom: 2px solid var(--border);
+    }
+
+    .metrics-table td {
+      padding: .55rem .8rem;
+      color: #555;
+      border-bottom: 1px solid var(--light-gray);
+      vertical-align: top;
+    }
+
+    .metrics-table tr:last-child td { border-bottom: none; }
+
+    .metrics-table td:first-child { color: var(--tech-dark); font-weight: 700; }
+
+    .metrics-table tr:hover td { background: var(--light-gray); }
+
+    .metric-tag {
+      display: inline-block;
+      background: #eef0ff;
+      border: 1px solid #d0d1ff;
+      border-radius: 5px;
+      padding: 1px 7px;
+      font-size: .63rem;
+      color: var(--royal-blue);
+      font-weight: 700;
+      margin-right: 4px;
+    }
+
+    /* ── Footer ───────────────────────────────────── */
+    footer {
+      background: var(--tech-dark);
+      text-align: center;
+      padding: 1.25rem 2rem;
+      font-size: .72rem;
+      color: rgba(255,255,255,.3);
+      letter-spacing: .05em;
+    }
+
+    footer span { color: var(--turquoise); font-weight: 700; }
+  </style>
+</head>
+<body>
+
+<!-- ── HEADER ─────────────────────────────────────── -->
+<header>
+  <div class="logo-mark">i</div>
+  <div>
+    <div class="wordmark">intellbits</div>
+    <div class="sub">Revisión de Objetivos Comerciales · Q2 2026</div>
+  </div>
+  <div class="header-badge">📅 Junio 2026</div>
+  <button class="pdf-btn" onclick="descargarPDF()">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+    </svg>
+    Descargar PDF
+  </button>
+</header>
+
+<script>
+function descargarPDF() {
+  const btn = document.querySelector('.pdf-btn');
+  btn.textContent = 'Generando…';
+  btn.disabled = true;
+
+  const opt = {
+    margin:      [10, 10, 10, 10],
+    filename:    'Intellbits-Objetivos-Q2-2026.pdf',
+    image:       { type: 'jpeg', quality: 0.97 },
+    html2canvas: { scale: 2, useCORS: true, scrollY: 0 },
+    jsPDF:       { unit: 'mm', format: 'a4', orientation: 'portrait' },
+    pagebreak:   { mode: ['avoid-all', 'css', 'legacy'] }
+  };
+
+  html2pdf().set(opt).from(document.body).save().then(() => {
+    btn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Descargar PDF`;
+    btn.disabled = false;
+  });
+}
+</script>
+
+<main>
+
+  <!-- ── 01 LO QUE SE PLANIFICÓ ──────────────────── -->
+  <section>
+    <div class="section-eyebrow">
+      <span class="num">01</span>
+      <span class="label">Planificación</span>
+    </div>
+    <h2>Esto es lo que se planificó</h2>
+    <div class="grid">
+
+      <div class="card done">
+        <div class="card-num">Objetivo 1</div>
+        <div class="card-title">Completar el MVP del sistema comercial</div>
+        <span class="pill done"><span class="pill-dot"></span>Completado</span>
+      </div>
+
+      <div class="card partial">
+        <div class="card-num">Objetivo 2</div>
+        <div class="card-title">Aumentar conversión comercial sin depender de más volumen bruto</div>
+        <span class="pill partial"><span class="pill-dot"></span>Parcial</span>
+      </div>
+
+      <div class="card done">
+        <div class="card-num">Objetivo 3</div>
+        <div class="card-title">Integrar un Business Developer Tech y crear una vena comercial no CEO-led</div>
+        <span class="pill done"><span class="pill-dot"></span>Completado</span>
+      </div>
+
+      <div class="card started">
+        <div class="card-num">Objetivo 4</div>
+        <div class="card-title">Activar partnerships como canal comercial real</div>
+        <span class="pill started"><span class="pill-dot"></span>Empezado, sin progreso firme</span>
+      </div>
+
+      <div class="card vague">
+        <div class="card-num">Objetivo 5</div>
+        <div class="card-title">Lanzar una línea controlada de consultoría de integración AI</div>
+        <span class="pill vague"><span class="pill-dot"></span>Iniciado vagamente</span>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ── 02 LO QUE SE HIZO ────────────────────────── -->
+  <section>
+    <div class="section-eyebrow">
+      <span class="num">02</span>
+      <span class="label">Ejecución</span>
+    </div>
+    <h2>Esto es lo que se hizo</h2>
+    <div class="grid">
+
+      <div class="card done">
+        <div class="card-num">Objetivo 1 · Completado</div>
+        <div class="card-title">MVP del sistema comercial terminado</div>
+        <span class="pill done"><span class="pill-dot"></span>Entregado</span>
+        <div class="card-note">El sistema comercial quedó construido y operativo.</div>
+      </div>
+
+      <div class="card partial">
+        <div class="card-num">Objetivo 2 · Parcial</div>
+        <div class="card-title">Avance en conversión sin escalar volumen</div>
+        <span class="pill partial"><span class="pill-dot"></span>En curso</span>
+        <div class="card-note">Se avanzó, pero no se consolidó la estrategia completa de conversión.</div>
+      </div>
+
+      <div class="card done">
+        <div class="card-num">Objetivo 3 · Completado</div>
+        <div class="card-title">Contratación de Guillermo como BD Tech</div>
+        <span class="pill done"><span class="pill-dot"></span>Contratado</span>
+        <div class="card-note">Se incorporó Guillermo para llevar la vena comercial de forma independiente al CEO.</div>
+      </div>
+
+      <div class="card started">
+        <div class="card-num">Objetivo 4 · En proceso</div>
+        <div class="card-title">Conversaciones iniciales de partnerships</div>
+        <span class="pill started"><span class="pill-dot"></span>Sin acuerdo formal</span>
+        <div class="card-note">Se habló con Alvin, pero no se tienen acuerdos formales establecidos.</div>
+      </div>
+
+      <div class="card vague">
+        <div class="card-num">Objetivo 5 · Pendiente</div>
+        <div class="card-title">Línea de consultoría AI: pendiente de activar</div>
+        <span class="pill vague"><span class="pill-dot"></span>Sin arranque real</span>
+        <div class="card-note">Se requiere conectar a Guillermo con Kevin para evaluar y definir la oferta.</div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ── 03 LO QUE SALIÓ DE NUEVO ─────────────────── -->
+  <section>
+    <div class="section-eyebrow">
+      <span class="num">03</span>
+      <span class="label">Novedades</span>
+    </div>
+    <h2>Lo que salió de nuevo</h2>
+    <div class="new-list">
+
+      <div class="new-item">
+        <div class="new-icon">👤</div>
+        <div>
+          <h4>Incorporación de Guillermo como BD Tech</h4>
+          <p>La contratación no solo cumplió el objetivo 3, sino que abre la puerta a ejecutar los objetivos 4 y 5 de forma más ágil sin depender del CEO.</p>
+        </div>
+      </div>
+
+      <div class="new-item">
+        <div class="new-icon">🤝</div>
+        <div>
+          <h4>Primer contacto con Alvin para partnerships</h4>
+          <p>Aunque sin acuerdo formal, el canal está identificado con interlocutor. El siguiente paso es formalizar términos.</p>
+        </div>
+      </div>
+
+      <div class="new-item">
+        <div class="new-icon">🤖</div>
+        <div>
+          <h4>Oportunidad concreta en consultoría AI con Kevin</h4>
+          <p>Existe una oportunidad real para la línea de consultoría AI. Requiere que Guillermo y Kevin se conecten para definir si y cómo se lanza.</p>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <hr class="divider" />
+
+  <!-- ── 04 QUÉ COMPLETAR ANTES DE FIN DE Q2 ──────── -->
+  <section>
+    <div class="q2-banner">
+      <div class="banner-icon">🎯</div>
+      <div>
+        <h2>Qué se puede <span class="turq-accent">finalizar</span> antes de terminar el Q2</h2>
+        <p>Acciones con viabilidad de cierre en las próximas semanas</p>
+      </div>
+    </div>
+
+    <div class="pending-grid">
+
+      <div class="p-card">
+        <div class="p-card-header">
+          <div class="p-icon">📋</div>
+          <h3>Procesos &amp; Servicios</h3>
+        </div>
+        <ul>
+          <li>Terminar de formalizar los procesos internos</li>
+          <li>Establecer los servicios en conjunto con Marketing</li>
+        </ul>
+      </div>
+
+      <div class="p-card">
+        <div class="p-card-header">
+          <div class="p-icon">🤝</div>
+          <h3>Partnerships &amp; Agencias</h3>
+        </div>
+        <ul>
+          <li>Organización de calendario de eventos y costos</li>
+          <li>Creación de cuentas en plataformas de US y Europa</li>
+        </ul>
+      </div>
+
+      <div class="p-card">
+        <div class="p-card-header">
+          <div class="p-icon">📦</div>
+          <h3>Venta de Hardware</h3>
+        </div>
+        <ul>
+          <li><strong>Warehouses US</strong> — Habilitar importación de equipo desde USA</li>
+          <li><strong>Alianza Elaniin</strong> — Contacto iniciado, avanzar acuerdo</li>
+          <li><strong>Alianza Sointec</strong> — Contacto iniciado, avanzar acuerdo</li>
+        </ul>
+      </div>
+
+      <div class="full-card">
+        <div class="p-card-header" style="margin-bottom:.9rem;">
+          <div class="p-icon">📊</div>
+          <h3>Reportería Comercial — Métricas a activar</h3>
+        </div>
+        <table class="metrics-table">
+          <thead>
+            <tr>
+              <th>Métrica</th>
+              <th>¿Qué mide?</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="metric-tag">Revenue</span>Ingresos</td>
+              <td>Cuánto dinero entró en un período de tiempo</td>
+            </tr>
+            <tr>
+              <td><span class="metric-tag">Expense</span>Gastos</td>
+              <td>Cuánto dinero se gastó en un período de tiempo</td>
+            </tr>
+            <tr>
+              <td><span class="metric-tag">Leads</span>Prospectos</td>
+              <td>Cuántas personas o empresas mostraron interés en Intellbits</td>
+            </tr>
+            <tr>
+              <td><span class="metric-tag">Conversions</span>Cierres</td>
+              <td>Cuántas personas o empresas se hicieron clientes</td>
+            </tr>
+            <tr>
+              <td><span class="metric-tag">CAC</span>Costo de adquisición</td>
+              <td>En promedio, cuánto costó adquirir a cada cliente</td>
+            </tr>
+            <tr>
+              <td><span class="metric-tag">Retention</span>Retención</td>
+              <td>Cuántos clientes decidieron seguir con Intellbits</td>
+            </tr>
+            <tr>
+              <td><span class="metric-tag">Profit</span>Utilidad</td>
+              <td>Cuánto dinero queda para mantener a Intellbits operando</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <span>intellbits</span> &nbsp;·&nbsp; Tailored Digital Solutions for Your Business &nbsp;·&nbsp; Q2 2026
+</footer>
+
+</body>
+</html>
